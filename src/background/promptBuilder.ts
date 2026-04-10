@@ -1,8 +1,11 @@
 import type { FetchedContent } from '../types/messages.js';
 
 export function buildSystemPrompt(content: FetchedContent): string {
+  const now = new Date().toISOString();
+
   return [
     'You are a helpful assistant analyzing web content.',
+    `Current date and time: ${now}`,
     `The current page is: ${content.url}`,
     `Content type: ${content.contentType}`,
     '',
