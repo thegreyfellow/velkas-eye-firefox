@@ -7,9 +7,15 @@
     "build": "tsc",
     "watch": "tsc --watch",
     "copy": "cp manifest.json dist/ && cp -r src/popup/popup.html src/popup/popup.css dist/popup/",
-    "dist": "npm run build && npm run copy"
+    "dist": "npm run build && npm run copy",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
-    "typescript": "^5.4.0"
+    "@vitest/coverage-v8": "^4.1.4",
+    "jsdom": "^29.0.2",
+    "typescript": "^5.4.0",
+    "vitest": "^4.1.4"
   }
 }

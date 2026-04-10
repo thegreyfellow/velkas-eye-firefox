@@ -82,7 +82,7 @@ async function fetchWebContent(url: string): Promise<FetchedContent> {
     elements.forEach((el) => el.remove());
   }
 
-  const text = (doc.body?.innerText ?? '').trim().slice(0, MAX_CONTENT_LENGTH);
+  const text = (doc.body?.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_CONTENT_LENGTH);
   const contentType = detectContentType(url);
 
   return { contentType, text, url };
