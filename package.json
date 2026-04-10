@@ -7,7 +7,7 @@
     "build": "tsc",
     "watch": "tsc --watch",
     "copy": "cp manifest.json dist/ && cp -r src/popup/popup.html src/popup/popup.css dist/popup/",
-    "dist": "npm run build && npm run copy",
+    "dist": "bun run build && bun run copy",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"

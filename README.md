@@ -18,8 +18,8 @@ AI-powered Firefox extension that summarizes web pages and lets you chat about t
 ## Setup
 
 ```bash
-npm install
-npm run dist
+bun install
+bun run dist
 ```
 
 Load in Firefox:
@@ -81,9 +81,9 @@ Sessions live in `browser.storage.session` (in-memory, cleared on browser close)
 ## Testing
 
 ```bash
-npm test              # run all tests
-npm run test:watch    # watch mode
-npm run test:coverage # coverage report
+bun test              # run all tests
+bun run test:watch    # watch mode
+bun run test:coverage # coverage report
 ```
 
 83 tests covering all background modules with mocked API calls and browser APIs.
@@ -92,16 +92,17 @@ npm run test:coverage # coverage report
 
 | Command | Description |
 |---------|-------------|
-| `npm run build` | Compile TypeScript to `dist/` |
-| `npm run copy` | Copy manifest, HTML, and CSS to `dist/` |
-| `npm run dist` | Build + copy (full distribution) |
-| `npm run watch` | Watch TypeScript changes |
+| `bun run build` | Compile TypeScript to `dist/` |
+| `bun run copy` | Copy manifest, HTML, and CSS to `dist/` |
+| `bun run dist` | Build + copy (full distribution) |
+| `bun run watch` | Watch TypeScript changes |
 
 ## Tech Stack
 
-- Vanilla TypeScript — zero runtime npm dependencies
+- Vanilla TypeScript — zero runtime dependencies
 - `tsc` only build (ES modules, no bundler)
 - Vitest for testing
+- Bun for package management
 - Firefox MV3 with `"type": "module"` background scripts
 
 ## License
