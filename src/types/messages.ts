@@ -52,5 +52,5 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   apiKey: '',
   baseUrl: 'https://api.z.ai/api/coding/paas/v4',
-  model: 'glm-4.7',
+  model: 'glm-4.5-air',
 };

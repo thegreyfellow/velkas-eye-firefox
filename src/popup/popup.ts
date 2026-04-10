@@ -1,8 +1,16 @@
+import { Marked } from 'marked';
 import { DEFAULT_SETTINGS } from '../types/messages.js';
 import type { ChatMessage, InitTabResponse, SendMessageResponse } from '../types/messages.js';
 
+const marked = new Marked({
+  async: false,
+  breaks: true,
+  gfm: true,
+});
+
 const messagesEl = document.getElementById('messages') as HTMLDivElement;
 const loadingEl = document.getElementById('loading') as HTMLDivElement;
+const loadingText = document.getElementById('loading-text') as HTMLSpanElement;
 const userInput = document.getElementById('user-input') as HTMLInputElement;
 const btnSend = document.getElementById('btn-send') as HTMLButtonElement;
 const btnClear = document.getElementById('btn-clear') as HTMLButtonElement;
@@ -16,12 +24,17 @@ const settingModel = document.getElementById('setting-model') as HTMLInputElemen
 
 let currentTabId: number | null = null;
 let busy = false;
+let loadingTimer: ReturnType<typeof setInterval> | null = null;
 
 function renderMessage(msg: ChatMessage) {
   if (msg.role === 'system') return;
   const div = document.createElement('div');
   div.className = `message ${msg.role}`;
-  div.textContent = msg.content;
+  if (msg.role === 'assistant') {
+    div.innerHTML = marked.parse(msg.content) as string;
+  } else {
+    div.textContent = msg.content;
+  }
   messagesEl.appendChild(div);
   messagesEl.scrollTop = messagesEl.scrollHeight;
 }
@@ -33,11 +46,32 @@ function renderHistory(messages: ChatMessage[]) {
   }
 }
 
-function setLoading(on: boolean) {
-  loadingEl.classList.toggle('hidden', !on);
-  busy = on;
-  btnSend.disabled = on;
-  userInput.disabled = on;
+function startLoading() {
+  loadingEl.classList.remove('hidden');
+  busy = true;
+  btnSend.disabled = true;
+  userInput.disabled = true;
+  loadingText.textContent = 'Thinking...';
+  const startTime = Date.now();
+  loadingTimer = setInterval(() => {
+    const elapsed = Math.round((Date.now() - startTime) / 1000);
+    if (elapsed < 3) {
+      loadingText.textContent = 'Thinking...';
+    } else {
+      loadingText.textContent = `Still waiting... (${elapsed}s)`;
+    }
+  }, 1000);
+}
+
+function stopLoading() {
+  loadingEl.classList.add('hidden');
+  busy = false;
+  btnSend.disabled = false;
+  userInput.disabled = false;
+  if (loadingTimer !== null) {
+    clearInterval(loadingTimer);
+    loadingTimer = null;
+  }
 }
 
 async function init() {
@@ -45,7 +79,7 @@ async function init() {
   if (!tab?.id || !tab.url) return;
 
   currentTabId = tab.id;
-  setLoading(true);
+  startLoading();
 
   try {
     const response: InitTabResponse = await browser.runtime.sendMessage({
@@ -63,7 +97,7 @@ async function init() {
   } catch (err: any) {
     renderMessage({ role: 'assistant', content: `Error: ${err.message}` });
   } finally {
-    setLoading(false);
+    stopLoading();
   }
 }
 
@@ -73,7 +107,7 @@ async function sendMessage() {
 
   userInput.value = '';
   renderMessage({ role: 'user', content: text });
-  setLoading(true);
+  startLoading();
 
   try {
     const response: SendMessageResponse = await browser.runtime.sendMessage({
@@ -91,7 +125,7 @@ async function sendMessage() {
   } catch (err: any) {
     renderMessage({ role: 'assistant', content: `Error: ${err.message}` });
   } finally {
-    setLoading(false);
+    stopLoading();
   }
 }
 

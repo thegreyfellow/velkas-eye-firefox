@@ -20,6 +20,18 @@
 
   "action": {
     "default_popup": "popup/popup.html",
+    "default_icon": "icons/icon.svg",
     "default_title": "Velkas Eye"
+  },
+
+  "sidebar_action": {
+    "default_panel": "sidebar/sidebar.html",
+    "default_title": "Velkas Eye",
+    "default_icon": "icons/icon.svg",
+    "open_at_install": false
+  },
+
+  "icons": {
+    "128": "icons/icon.svg"
   }
 }

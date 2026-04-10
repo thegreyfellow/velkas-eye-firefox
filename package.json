@@ -6,7 +6,7 @@
   "scripts": {
     "build": "tsc",
     "watch": "tsc --watch",
-    "copy": "cp manifest.json dist/ && cp -r src/popup/popup.html src/popup/popup.css dist/popup/",
+    "copy": "cp manifest.json dist/ && mkdir -p dist/vendor dist/icons dist/sidebar && cp node_modules/marked/lib/marked.esm.js dist/vendor/marked.js && cp src/icons/icon.svg dist/icons/ && cp src/popup/popup.html src/popup/popup.css dist/popup/ && cp src/sidebar/sidebar.html dist/sidebar/ && sed -i \"s|from 'marked'|from '../vendor/marked.js'|g;s|from \\\"marked\\\"|from '../vendor/marked.js'|g\" dist/popup/popup.js dist/sidebar/sidebar.js",
     "dist": "bun run build && bun run copy",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -17,5 +17,8 @@
     "jsdom": "^29.0.2",
     "typescript": "^5.4.0",
     "vitest": "^4.1.4"
+  },
+  "dependencies": {
+    "marked": "^18.0.0"
   }
 }
