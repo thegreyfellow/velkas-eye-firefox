@@ -54,6 +54,14 @@ body.sidebar {
   font-weight: 600;
   font-size: 14px;
   color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.title-icon {
+  width: 20px;
+  height: 20px;
 }
 
 #header-actions {
