@@ -1,0 +1,136 @@
+import { DEFAULT_SETTINGS } from '../types/messages.js';
+import type { ChatMessage, InitTabResponse, SendMessageResponse } from '../types/messages.js';
+
+const messagesEl = document.getElementById('messages') as HTMLDivElement;
+const loadingEl = document.getElementById('loading') as HTMLDivElement;
+const userInput = document.getElementById('user-input') as HTMLInputElement;
+const btnSend = document.getElementById('btn-send') as HTMLButtonElement;
+const btnClear = document.getElementById('btn-clear') as HTMLButtonElement;
+const btnSettings = document.getElementById('btn-settings') as HTMLButtonElement;
+const settingsOverlay = document.getElementById('settings-overlay') as HTMLDivElement;
+const btnCloseSettings = document.getElementById('btn-close-settings') as HTMLButtonElement;
+const btnSaveSettings = document.getElementById('btn-save-settings') as HTMLButtonElement;
+const settingApikey = document.getElementById('setting-apikey') as HTMLInputElement;
+const settingBaseurl = document.getElementById('setting-baseurl') as HTMLInputElement;
+const settingModel = document.getElementById('setting-model') as HTMLInputElement;
+
+let currentTabId: number | null = null;
+let busy = false;
+
+function renderMessage(msg: ChatMessage) {
+  if (msg.role === 'system') return;
+  const div = document.createElement('div');
+  div.className = `message ${msg.role}`;
+  div.textContent = msg.content;
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function renderHistory(messages: ChatMessage[]) {
+  messagesEl.innerHTML = '';
+  for (const msg of messages) {
+    renderMessage(msg);
+  }
+}
+
+function setLoading(on: boolean) {
+  loadingEl.classList.toggle('hidden', !on);
+  busy = on;
+  btnSend.disabled = on;
+  userInput.disabled = on;
+}
+
+async function init() {
+  const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+  if (!tab?.id || !tab.url) return;
+
+  currentTabId = tab.id;
+  setLoading(true);
+
+  try {
+    const response: InitTabResponse = await browser.runtime.sendMessage({
+      type: 'INIT_TAB',
+      tabId: tab.id,
+      url: tab.url,
+    });
+
+    if (response.error) {
+      renderMessage({ role: 'assistant', content: `Error: ${response.error}` });
+      return;
+    }
+
+    renderHistory(response.history);
+  } catch (err: any) {
+    renderMessage({ role: 'assistant', content: `Error: ${err.message}` });
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function sendMessage() {
+  const text = userInput.value.trim();
+  if (!text || !currentTabId || busy) return;
+
+  userInput.value = '';
+  renderMessage({ role: 'user', content: text });
+  setLoading(true);
+
+  try {
+    const response: SendMessageResponse = await browser.runtime.sendMessage({
+      type: 'SEND_MESSAGE',
+      tabId: currentTabId,
+      text,
+    });
+
+    if (response.error) {
+      renderMessage({ role: 'assistant', content: `Error: ${response.error}` });
+      return;
+    }
+
+    renderMessage({ role: 'assistant', content: response.reply });
+  } catch (err: any) {
+    renderMessage({ role: 'assistant', content: `Error: ${err.message}` });
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function clearChat() {
+  if (!currentTabId) return;
+  messagesEl.innerHTML = '';
+  await browser.runtime.sendMessage({
+    type: 'CLEAR_SESSION',
+    tabId: currentTabId,
+  });
+}
+
+async function openSettings() {
+  const stored = await browser.storage.local.get(['apiKey', 'baseUrl', 'model']);
+  settingApikey.value = (stored.apiKey as string) || '';
+  settingBaseurl.value = (stored.baseUrl as string) || DEFAULT_SETTINGS.baseUrl;
+  settingModel.value = (stored.model as string) || DEFAULT_SETTINGS.model;
+  settingsOverlay.classList.remove('hidden');
+}
+
+async function saveSettings() {
+  await browser.storage.local.set({
+    apiKey: settingApikey.value.trim(),
+    baseUrl: settingBaseurl.value.trim() || DEFAULT_SETTINGS.baseUrl,
+    model: settingModel.value.trim() || DEFAULT_SETTINGS.model,
+  });
+  settingsOverlay.classList.add('hidden');
+}
+
+btnSend.addEventListener('click', sendMessage);
+userInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+btnClear.addEventListener('click', clearChat);
+btnSettings.addEventListener('click', openSettings);
+btnCloseSettings.addEventListener('click', () => settingsOverlay.classList.add('hidden'));
+btnSaveSettings.addEventListener('click', saveSettings);
+
+init();

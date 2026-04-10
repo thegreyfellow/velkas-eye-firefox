@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=400">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="app">
+    <header id="header">
+      <span id="title">Velkas Eye</span>
+      <div id="header-actions">
+        <button id="btn-clear" title="Clear chat">&#x2715;</button>
+        <button id="btn-settings" title="Settings">&#x2699;</button>
+      </div>
+    </header>
+
+    <main id="chat-container">
+      <div id="messages"></div>
+      <div id="loading" class="hidden">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+    </main>
+
+    <footer id="input-bar">
+      <input type="text" id="user-input" placeholder="Ask about this page..." autocomplete="off">
+      <button id="btn-send">Send</button>
+    </footer>
+
+    <div id="settings-overlay" class="hidden">
+      <div id="settings-panel">
+        <h2>Settings</h2>
+        <label for="setting-apikey">API Key</label>
+        <input type="password" id="setting-apikey" placeholder="sk-...">
+        <label for="setting-baseurl">Base URL</label>
+        <input type="text" id="setting-baseurl" placeholder="https://api.z.ai/api/coding/paas/v4">
+        <label for="setting-model">Model</label>
+        <input type="text" id="setting-model" placeholder="glm-4.7">
+        <div id="settings-actions">
+          <button id="btn-save-settings">Save</button>
+          <button id="btn-close-settings">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

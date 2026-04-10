@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Velkas Eye",
+  "version": "1.0",
+  "description": "AI-powered page summarizer and chat assistant",
+
+  "permissions": [
+    "activeTab",
+    "storage"
+  ],
+
+  "host_permissions": [
+    "*://*/*"
+  ],
+
+  "background": {
+    "scripts": ["background/background.js"],
+    "type": "module"
+  },
+
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Velkas Eye"
+  }
+}

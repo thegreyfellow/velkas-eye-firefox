@@ -1,0 +1,15 @@
+{
+  "name": "velkas-eye",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "copy": "cp manifest.json dist/ && cp -r src/popup/popup.html src/popup/popup.css dist/popup/",
+    "dist": "npm run build && npm run copy"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0"
+  }
+}
