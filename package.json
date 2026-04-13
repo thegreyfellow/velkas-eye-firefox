@@ -1,12 +1,14 @@
 {
   "name": "velkas-eye",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "tsc",
     "watch": "tsc --watch",
-    "copy": "cp manifest.json dist/ && mkdir -p dist/vendor dist/icons dist/sidebar && cp node_modules/marked/lib/marked.esm.js dist/vendor/marked.js && cp src/icons/icon.svg dist/icons/ && cp src/popup/popup.html src/popup/popup.css dist/popup/ && cp src/sidebar/sidebar.html dist/sidebar/ && sed -i \"s|from 'marked'|from '../vendor/marked.js'|g;s|from \\\"marked\\\"|from '../vendor/marked.js'|g\" dist/popup/popup.js dist/sidebar/sidebar.js",
+    "release": "bun scripts/release.ts",
+    "sync-version": "bun -e \"const p=JSON.parse(require('fs').readFileSync('package.json','utf8')),m=JSON.parse(require('fs').readFileSync('manifest.json','utf8'));m.version=p.version;require('fs').writeFileSync('manifest.json',JSON.stringify(m,null,2)+'\\n')\"",
+    "copy": "bun run sync-version && cp manifest.json dist/ && mkdir -p dist/vendor dist/icons dist/sidebar && cp node_modules/marked/lib/marked.esm.js dist/vendor/marked.js && cp src/icons/icon.svg dist/icons/ && cp src/popup/popup.html src/popup/popup.css dist/popup/ && cp src/sidebar/sidebar.html dist/sidebar/ && sed -i \"s|from 'marked'|from '../vendor/marked.js'|g;s|from \\\"marked\\\"|from '../vendor/marked.js'|g\" dist/popup/popup.js dist/sidebar/sidebar.js",
     "dist": "bun run build && bun run copy",
     "package": "bun run dist && rm -f velkas-eye.zip && cd dist && zip -r ../velkas-eye.zip . && cd ..",
     "test": "vitest run",

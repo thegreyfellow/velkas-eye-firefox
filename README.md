@@ -81,9 +81,9 @@ Sessions live in `browser.storage.session` (in-memory, cleared on browser close)
 ## Testing
 
 ```bash
-bun test              # run all tests
-bun run test:watch    # watch mode
-bun run test:coverage # coverage report
+bun run test            # run all tests
+bun run test:watch      # watch mode
+bun run test:coverage   # coverage report
 ```
 
 83 tests covering all background modules with mocked API calls and browser APIs.
@@ -93,9 +93,41 @@ bun run test:coverage # coverage report
 | Command | Description |
 |---------|-------------|
 | `bun run build` | Compile TypeScript to `dist/` |
-| `bun run copy` | Copy manifest, HTML, and CSS to `dist/` |
+| `bun run copy` | Sync version from `package.json` to `manifest.json`, copy manifest, HTML, CSS, and vendor libs to `dist/` |
 | `bun run dist` | Build + copy (full distribution) |
 | `bun run watch` | Watch TypeScript changes |
+| `bun run package` | Build, copy, and zip `dist/` into `velkas-eye.zip` |
+| `bun run release <version>` | Bump version, build, package, commit, and tag (see below) |
+| `bun run sync-version` | Sync `package.json` version into `manifest.json` |
+
+## Contributing
+
+### Versioning
+
+`package.json` is the single source of truth for the extension version. The `manifest.json` version is synced automatically — never edit it manually.
+
+- `bun run dist` runs `sync-version` before copying, so the manifest always matches the package version
+- `bun run release <version>` handles the full release flow in one command
+
+### Releasing
+
+```bash
+bun run release 1.0.2
+```
+
+This single command:
+
+1. Validates the version number (must be `x.y.z` format, must differ from current)
+2. Updates the version in both `package.json` and `manifest.json`
+3. Builds and packages the extension into `velkas-eye.zip`
+4. Commits with message `Release v1.0.2`
+5. Creates an annotated git tag `v1.0.2`
+
+To push the release after reviewing:
+
+```bash
+git push --follow-tags
+```
 
 ## Tech Stack
 
