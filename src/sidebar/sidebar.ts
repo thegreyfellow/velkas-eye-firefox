@@ -32,7 +32,7 @@ function renderMessage(msg: ChatMessage) {
   const div = document.createElement('div');
   div.className = `message ${msg.role}`;
   if (msg.role === 'assistant') {
-    div.innerHTML = sanitizeHtml(marked.parse(msg.content) as string);
+    div.appendChild(sanitizeHtml(marked.parse(msg.content) as string));
   } else {
     div.textContent = msg.content;
   }
@@ -41,7 +41,7 @@ function renderMessage(msg: ChatMessage) {
 }
 
 function renderHistory(messages: ChatMessage[]) {
-  messagesEl.innerHTML = '';
+  messagesEl.replaceChildren();
   for (const msg of messages) {
     renderMessage(msg);
   }
@@ -142,7 +142,7 @@ async function sendMessage() {
 
 async function clearChat() {
   if (!currentTabId) return;
-  messagesEl.innerHTML = '';
+  messagesEl.replaceChildren();
   await browser.runtime.sendMessage({
     type: 'CLEAR_SESSION',
     tabId: currentTabId,

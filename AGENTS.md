@@ -5,6 +5,7 @@
 - Talk less as much as possible, without leaving out any key information
 - Always prove your statements with verifiable data or command outputs, unless already done before
 - Skip unnecessary changes or imporvements, unless asked to
+- Always commit with a standard commit message and a extensive description of changes
 
 ## Commands
 

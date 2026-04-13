@@ -46,14 +46,18 @@ function sanitizeNode(node: Element) {
   }
 }
 
-export function sanitizeHtml(html: string): string {
+export function sanitizeHtml(html: string): DocumentFragment {
   const doc = new DOMParser().parseFromString(html, 'text/html');
+  const fragment = document.createDocumentFragment();
+
   for (const child of Array.from(doc.body.childNodes)) {
     if (child.nodeType === 8) {
-      child.remove();
+      continue;
     } else if (child.nodeType === 1) {
       sanitizeNode(child as Element);
     }
+    fragment.appendChild(child);
   }
-  return doc.body.innerHTML;
+
+  return fragment;
 }

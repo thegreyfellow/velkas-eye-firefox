@@ -12,7 +12,7 @@ AI-powered Firefox extension that summarizes web pages and lets you chat about t
 
 ## Requirements
 
-- Firefox 109+ (Manifest V3)
+- Firefox 142+ (Manifest V3)
 - An OpenAI-compatible API endpoint
 
 ## Setup
@@ -107,4 +107,4 @@ bun run test:coverage # coverage report
 
 ## License
 
-MIT
+GPLv3
