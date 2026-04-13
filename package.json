@@ -8,6 +8,7 @@
     "watch": "tsc --watch",
     "copy": "cp manifest.json dist/ && mkdir -p dist/vendor dist/icons dist/sidebar && cp node_modules/marked/lib/marked.esm.js dist/vendor/marked.js && cp src/icons/icon.svg dist/icons/ && cp src/popup/popup.html src/popup/popup.css dist/popup/ && cp src/sidebar/sidebar.html dist/sidebar/ && sed -i \"s|from 'marked'|from '../vendor/marked.js'|g;s|from \\\"marked\\\"|from '../vendor/marked.js'|g\" dist/popup/popup.js dist/sidebar/sidebar.js",
     "dist": "bun run build && bun run copy",
+    "package": "bun run dist && rm -f velkas-eye.zip && cd dist && zip -r ../velkas-eye.zip . && cd ..",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"
