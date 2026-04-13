@@ -97,7 +97,7 @@ bun run test:coverage   # coverage report
 | `bun run dist` | Build + copy (full distribution) |
 | `bun run watch` | Watch TypeScript changes |
 | `bun run package` | Build, copy, and zip `dist/` into `velkas-eye.zip` |
-| `bun run release <version>` | Bump version, build, package, commit, and tag (see below) |
+| `bun run release <--patch\|--minor\|--major>` | Bump version, build, package, commit, and tag |
 | `bun run sync-version` | Sync `package.json` version into `manifest.json` |
 
 ## Contributing
@@ -107,21 +107,23 @@ bun run test:coverage   # coverage report
 `package.json` is the single source of truth for the extension version. The `manifest.json` version is synced automatically — never edit it manually.
 
 - `bun run dist` runs `sync-version` before copying, so the manifest always matches the package version
-- `bun run release <version>` handles the full release flow in one command
+- `bun run release <--patch|--minor|--major>` handles the full release flow in one command
 
 ### Releasing
 
 ```bash
-bun run release 1.0.2
+bun run release --patch   # 1.0.1 → 1.0.2
+bun run release --minor   # 1.0.1 → 1.1.0
+bun run release --major   # 1.0.1 → 2.0.0
 ```
 
 This single command:
 
-1. Validates the version number (must be `x.y.z` format, must differ from current)
+1. Reads current version from `package.json` and increments accordingly
 2. Updates the version in both `package.json` and `manifest.json`
 3. Builds and packages the extension into `velkas-eye.zip`
-4. Commits with message `Release v1.0.2`
-5. Creates an annotated git tag `v1.0.2`
+4. Commits with message `Release v<version>`
+5. Creates an annotated git tag `v<version>`
 
 To push the release after reviewing:
 
