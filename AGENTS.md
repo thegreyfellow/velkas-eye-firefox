@@ -1,5 +1,11 @@
 # AGENTS.md
 
+## Behavior
+
+- Talk less as much as possible, without leaving out any key information
+- Always prove your statements with verifiable data or command outputs, unless already done before
+- Skip unnecessary changes or imporvements, unless asked to
+
 ## Commands
 
 - **Install:** `bun install`
