@@ -184,7 +184,7 @@ describe('fetcher', () => {
         if (url.includes('youtubei/v1/player')) {
           const body = JSON.parse(init?.body ?? '{}');
           expect(body.videoId).toBe('dQw4w9WgXcQ');
-          expect(body.context.client.clientName).toBe('WEB');
+          expect(body.context.client.clientName).toBe('ANDROID');
           return Promise.resolve(
             new Response(JSON.stringify(mockInnertubeResponse), { status: 200 }),
           );
@@ -196,7 +196,7 @@ describe('fetcher', () => {
 
       await fetchContent(youtubeUrl);
       expect(fetchSpy).toHaveBeenCalledWith(
-        'https://www.youtube.com/youtubei/v1/player',
+        'https://www.youtube.com/youtubei/v1/player?prettyPrint=false',
         expect.objectContaining({ method: 'POST' }),
       );
     });
@@ -218,7 +218,7 @@ describe('fetcher', () => {
           );
         }
         if (url.includes('timedtext')) {
-          expect(url).toContain('&fmt=json3');
+          expect(url).toContain('&fmt=srv3');
           return Promise.resolve(
             new Response(JSON.stringify(mockCaptionJson3), { status: 200 }),
           );
@@ -247,7 +247,7 @@ describe('fetcher', () => {
           );
         }
         if (url.includes('timedtext')) {
-          expect(url).toContain('?fmt=json3');
+          expect(url).toContain('?fmt=srv3');
           return Promise.resolve(
             new Response(JSON.stringify(mockCaptionJson3), { status: 200 }),
           );
@@ -337,7 +337,7 @@ describe('fetcher', () => {
       expect(result.text).toBe('[Content could not be loaded for this page]');
     });
 
-    it('falls back to unknown when no caption tracks exist', async () => {
+    it('falls back to web content when no caption tracks exist', async () => {
       vi.spyOn(globalThis, 'fetch').mockImplementation((input: any) => {
         const url = typeof input === 'string' ? input : input.url;
         if (url.includes('youtubei/v1/player')) {
@@ -351,11 +351,11 @@ describe('fetcher', () => {
             }), { status: 200 }),
           );
         }
-        return Promise.resolve(new Response('', { status: 200 }));
+        return Promise.resolve(new Response('<html><body>Some video page</body></html>', { status: 200 }));
       });
 
       const result = await fetchContent(youtubeUrl);
-      expect(result.contentType).toBe('unknown');
+      expect(result.contentType).toBe('article');
     });
 
     it('falls back to unknown when captions field is missing entirely', async () => {

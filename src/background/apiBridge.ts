@@ -11,6 +11,14 @@ export async function callAI(messages: ChatMessage[]): Promise<string> {
     throw new Error('API key not configured. Open settings to set it.');
   }
 
+  if (!baseUrl) {
+    throw new Error('Base URL not configured. Open settings to set it.');
+  }
+
+  if (!model) {
+    throw new Error('Model not configured. Open settings to set it.');
+  }
+
   const endpoint = `${baseUrl}/chat/completions`;
 
   const response = await fetch(endpoint, {

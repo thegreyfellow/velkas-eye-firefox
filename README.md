@@ -13,7 +13,7 @@ AI-powered Firefox extension that summarizes web pages and lets you chat about t
 ## Requirements
 
 - Firefox 109+ (Manifest V3)
-- An OpenAI-compatible API endpoint (e.g. [z.ai](https://z.ai), OpenRouter, Together, local Ollama)
+- An OpenAI-compatible API endpoint
 
 ## Setup
 
@@ -34,8 +34,8 @@ Load in Firefox:
 | Setting  | Default | Description |
 |----------|---------|-------------|
 | API Key  | *(empty)* | Your API key. Required. |
-| Base URL | `https://api.z.ai/api/coding/paas/v4` | OpenAI-compatible API base URL |
-| Model    | `glm-4.7` | Model name passed in requests |
+| Base URL | *(empty)* | OpenAI-compatible API base URL (e.g. `https://api.example.com/v1`). Required. |
+| Model    | *(empty)* | Model name passed in requests. Required. |
 
 All settings are stored in `browser.storage.local` and persist across sessions.
 

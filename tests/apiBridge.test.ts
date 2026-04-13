@@ -28,10 +28,27 @@ describe('apiBridge', () => {
     );
   });
 
-  it('sends request to the correct endpoint with auth header', async () => {
-    localStorage().store.apiKey = 'sk-test-key';
+  it('throws when base URL is not configured', async () => {
+    localStorage().store.apiKey = 'test-key-abc123';
+
+    await expect(callAI([{ role: 'user', content: 'Hi' }])).rejects.toThrow(
+      'Base URL not configured',
+    );
+  });
+
+  it('throws when model is not configured', async () => {
+    localStorage().store.apiKey = 'test-key-abc123';
     localStorage().store.baseUrl = 'https://api.example.com/v1';
-    localStorage().store.model = 'glm-4.7';
+
+    await expect(callAI([{ role: 'user', content: 'Hi' }])).rejects.toThrow(
+      'Model not configured',
+    );
+  });
+
+  it('sends request to the correct endpoint with auth header', async () => {
+    localStorage().store.apiKey = 'test-key-abc123';
+    localStorage().store.baseUrl = 'https://api.example.com/v1';
+    localStorage().store.model = 'best-llm-ever-1.0';
 
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(
@@ -47,7 +64,7 @@ describe('apiBridge', () => {
       expect.objectContaining({
         method: 'POST',
         headers: expect.objectContaining({
-          'Authorization': 'Bearer sk-test-key',
+          'Authorization': 'Bearer test-key-abc123',
           'Content-Type': 'application/json',
         }),
       }),
@@ -55,9 +72,9 @@ describe('apiBridge', () => {
   });
 
   it('sends the correct model and messages in the request body', async () => {
-    localStorage().store.apiKey = 'sk-test';
-    localStorage().store.baseUrl = 'https://api.z.ai/api/coding/paas/v4';
-    localStorage().store.model = 'glm-4.5-air';
+    localStorage().store.apiKey = 'test-key-abc123';
+    localStorage().store.baseUrl = 'https://api.example.com/v1';
+    localStorage().store.model = 'best-llm-ever-1.0';
 
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(
@@ -73,52 +90,24 @@ describe('apiBridge', () => {
     await callAI(messages);
 
     const body = JSON.parse((fetchSpy.mock.calls[0] as any)[1].body);
-    expect(body.model).toBe('glm-4.5-air');
+    expect(body.model).toBe('best-llm-ever-1.0');
     expect(body.messages).toEqual(messages);
   });
 
   it('returns the assistant reply content', async () => {
-    localStorage().store.apiKey = 'sk-test';
+    localStorage().store.apiKey = 'test-key-abc123';
+    localStorage().store.baseUrl = 'https://api.example.com/v1';
+    localStorage().store.model = 'best-llm-ever-1.0';
     mockApiSuccess('The answer is 4.');
 
     const result = await callAI([{ role: 'user', content: '2+2?' }]);
     expect(result).toBe('The answer is 4.');
   });
 
-  it('uses default baseUrl when not configured', async () => {
-    localStorage().store.apiKey = 'sk-test';
-
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(
-        JSON.stringify({ choices: [{ message: { content: 'OK' } }] }),
-        { status: 200 },
-      ),
-    );
-
-    await callAI([{ role: 'user', content: 'Hi' }]);
-
-    const calledUrl = (fetchSpy.mock.calls[0] as any)[0] as string;
-    expect(calledUrl).toBe('https://api.z.ai/api/coding/paas/v4/chat/completions');
-  });
-
-  it('uses default model when not configured', async () => {
-    localStorage().store.apiKey = 'sk-test';
-
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(
-        JSON.stringify({ choices: [{ message: { content: 'OK' } }] }),
-        { status: 200 },
-      ),
-    );
-
-    await callAI([{ role: 'user', content: 'Hi' }]);
-
-    const body = JSON.parse((fetchSpy.mock.calls[0] as any)[1].body);
-    expect(body.model).toBe('glm-4.7');
-  });
-
   it('throws on non-200 API response', async () => {
-    localStorage().store.apiKey = 'sk-test';
+    localStorage().store.apiKey = 'test-key-abc123';
+    localStorage().store.baseUrl = 'https://api.example.com/v1';
+    localStorage().store.model = 'best-llm-ever-1.0';
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response('Rate limited', { status: 429 }),
     );
@@ -127,7 +116,9 @@ describe('apiBridge', () => {
   });
 
   it('includes error body in the thrown message', async () => {
-    localStorage().store.apiKey = 'sk-test';
+    localStorage().store.apiKey = 'test-key-abc123';
+    localStorage().store.baseUrl = 'https://api.example.com/v1';
+    localStorage().store.model = 'best-llm-ever-1.0';
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response('Invalid API key', { status: 401 }),
     );
@@ -138,7 +129,9 @@ describe('apiBridge', () => {
   });
 
   it('throws when response has no choices', async () => {
-    localStorage().store.apiKey = 'sk-test';
+    localStorage().store.apiKey = 'test-key-abc123';
+    localStorage().store.baseUrl = 'https://api.example.com/v1';
+    localStorage().store.model = 'best-llm-ever-1.0';
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(JSON.stringify({ choices: [] }), { status: 200 }),
     );
@@ -149,7 +142,9 @@ describe('apiBridge', () => {
   });
 
   it('throws when response has empty content', async () => {
-    localStorage().store.apiKey = 'sk-test';
+    localStorage().store.apiKey = 'test-key-abc123';
+    localStorage().store.baseUrl = 'https://api.example.com/v1';
+    localStorage().store.model = 'best-llm-ever-1.0';
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(JSON.stringify({ choices: [{ message: { content: '' } }] }), { status: 200 }),
     );
@@ -160,7 +155,9 @@ describe('apiBridge', () => {
   });
 
   it('throws when response has null content', async () => {
-    localStorage().store.apiKey = 'sk-test';
+    localStorage().store.apiKey = 'test-key-abc123';
+    localStorage().store.baseUrl = 'https://api.example.com/v1';
+    localStorage().store.model = 'best-llm-ever-1.0';
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(JSON.stringify({ choices: [{ message: { content: null } }] }), { status: 200 }),
     );
@@ -171,7 +168,9 @@ describe('apiBridge', () => {
   });
 
   it('handles malformed JSON response', async () => {
-    localStorage().store.apiKey = 'sk-test';
+    localStorage().store.apiKey = 'test-key-abc123';
+    localStorage().store.baseUrl = 'https://api.example.com/v1';
+    localStorage().store.model = 'best-llm-ever-1.0';
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response('not json', { status: 200 }),
     );
@@ -180,14 +179,18 @@ describe('apiBridge', () => {
   });
 
   it('handles network failure', async () => {
-    localStorage().store.apiKey = 'sk-test';
+    localStorage().store.apiKey = 'test-key-abc123';
+    localStorage().store.baseUrl = 'https://api.example.com/v1';
+    localStorage().store.model = 'best-llm-ever-1.0';
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Network error'));
 
     await expect(callAI([{ role: 'user', content: 'Hi' }])).rejects.toThrow('Network error');
   });
 
   it('handles error text fetch failure on non-200 gracefully', async () => {
-    localStorage().store.apiKey = 'sk-test';
+    localStorage().store.apiKey = 'test-key-abc123';
+    localStorage().store.baseUrl = 'https://api.example.com/v1';
+    localStorage().store.model = 'best-llm-ever-1.0';
     vi.spyOn(globalThis, 'fetch').mockResolvedValue({
       ok: false,
       status: 500,
