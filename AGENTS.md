@@ -10,7 +10,7 @@
 
 - **Install:** `bun install`
 - **Build:** `bun run dist` (compiles `src/` → `dist/` via `tsc`, then copies `manifest.json`, `popup.html`, `popup.css`)
-- **Test:** `bun test` (Vitest, all tests)
+- **Test:** `bun run test` (Vitest, all tests)
 - **Watch tests:** `bun run test:watch`
 - **Coverage:** `bun run test:coverage` (covers `src/background/**/*.ts` and `src/types/messages.ts`)
 

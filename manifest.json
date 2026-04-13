@@ -8,8 +8,7 @@
       "id": "velkas_eye@blankfella.com",
       "strict_min_version": "109.0",
       "data_collection_permissions": {
-        "built_in_telemetry": false,
-        "required": false
+        "required": ["none"]
       }
     }
   },
