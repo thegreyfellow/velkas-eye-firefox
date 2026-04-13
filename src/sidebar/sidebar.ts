@@ -1,5 +1,6 @@
 import { Marked } from 'marked';
 import { DEFAULT_SETTINGS } from '../types/messages.js';
+import { sanitizeHtml } from '../utils/sanitize.js';
 import type { ChatMessage, InitTabResponse, SendMessageResponse } from '../types/messages.js';
 
 const marked = new Marked({
@@ -31,7 +32,7 @@ function renderMessage(msg: ChatMessage) {
   const div = document.createElement('div');
   div.className = `message ${msg.role}`;
   if (msg.role === 'assistant') {
-    div.innerHTML = marked.parse(msg.content) as string;
+    div.innerHTML = sanitizeHtml(marked.parse(msg.content) as string);
   } else {
     div.textContent = msg.content;
   }

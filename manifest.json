@@ -3,6 +3,16 @@
   "name": "Velkas Eye",
   "version": "1.0",
   "description": "AI-powered page summarizer and chat assistant",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "velkas_eye@blankfella.com",
+      "strict_min_version": "109.0",
+      "data_collection_permissions": {
+        "built_in_telemetry": false,
+        "required": false
+      }
+    }
+  },
 
   "permissions": [
     "activeTab",
