@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Velkas Eye",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "AI-powered page summarizer and chat assistant",
   "browser_specific_settings": {
     "gecko": {
